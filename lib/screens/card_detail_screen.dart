@@ -9,6 +9,7 @@ import '../models/business_card.dart';
 import '../db/database_helper.dart';
 import '../providers/card_provider.dart';
 import 'card_edit_screen.dart';
+import '../services/call_contact_service.dart';
 
 class CardDetailScreen extends StatefulWidget {
   final BusinessCard card;
@@ -30,6 +31,34 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   BusinessCard get card => _card;
 
   Future<void> _callPhone(BuildContext context, String phone) async {
+    // 発信の前に、相手をiPhoneの連絡先（このiPhone内）へ登録する。
+    // 登録に失敗しても、電話は必ず発信する。
+    final result = await CallContactService.registerBeforeCall(card);
+    final notice = switch (result.status) {
+      // ★確認用：実機で動作を確認できたら、この表示は外す
+      ContactRegisterStatus.registered =>
+        '折り返し用に、連絡先（このiPhone内）へ登録しました。',
+      ContactRegisterStatus.noLocalAccount =>
+        '「このiPhone内」の保存先が見つからなかったため、連絡先には登録しませんでした。\n\n【確認用】保存先の一覧:\n${result.detail}',
+      ContactRegisterStatus.error =>
+        '連絡先への登録でエラーが発生しました。\n${result.detail}',
+      _ => null,
+    };
+    if (notice != null && context.mounted) {
+      await showCupertinoDialog(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: const Text('連絡先'),
+          content: Text(notice),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
     final uri = Uri(scheme: 'tel', path: phone);
     if (await canLaunchUrl(uri)) await launchUrl(uri);
   }
