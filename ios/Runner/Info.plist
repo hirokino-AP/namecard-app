@@ -74,6 +74,8 @@
 	<string>音声で名刺を検索するために使用します</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>音声検索のためにマイクを使用します</string>
+        <key>NSContactsUsageDescription</key>
+        <string>折り返しの着信で相手が分かるように、電話をかけた相手を連絡先（このiPhone内）に保存します</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIFileSharingEnabled</key>
